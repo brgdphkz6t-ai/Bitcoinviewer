@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bitcoin Wallet Explorer - Professional</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #1e293b;
+            --bg-hover: #334155;
+            --border-color: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-blue: #3b82f6;
+            --sidebar-width: 260px;
+            --header-height: 70px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            outline: none;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 24px 20px;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 8px;
+            margin-bottom: 40px;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #f7931a, #e8890c);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .logo-text {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--accent-green);
+        }
+
+        .nav-item svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            height: var(--header-height);
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            flex-shrink: 0;
+        }
+
+        .search-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 16px 12px 44px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: var(--text-primary);
+            transition: all 0.2s;
+        }
+
+        .search-input:focus {
+            border-color: var(--accent-green);
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+        }
+
+        .search-input.error {
+            border-color: var(--accent-red);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            color: var(--text-secondary);
+        }
+
+        .error-message {
+            position: absolute;
+            bottom: -22px;
+            left: 0;
+            font-size: 12px;
+            color: var(--accent-red);
+            display: none;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+            color: white;
+        }
+
+        /* Dashboard */
+        .dashboard {
+            flex: 1;
+            overflow-y: auto;
+            padding: 32px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            max-width: 1400px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        .card-label {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        /* Balance Card */
+        .balance-card {
+            grid-column: span 2;
+            background: linear-gradient(135deg, #059669, #047857);
+            border: none;
+        }
+
+        .balance-card .card-label {
+            color: rgba(255,255,255,0.7);
+        }
+
+        .balance-amount {
+            font-size: 36px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 4px;
+        }
+
+        .balance-btc {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            color: rgba(255,255,255,0.7);
+        }
+
+        /* Stat Cards */
+        .stat-card {
+            grid-column: span 1;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-top: auto;
+        }
+
+        .stat-unit {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-left: 4px;
+        }
+
+        .stat-sub {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 6px;
+        }
+
+        /* Transactions Table */
+        .transactions-card {
+            grid-column: span 4;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .table-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 14px 24px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: rgba(255,255,255,0.02);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        td {
+            padding: 16px 24px;
+            font-size: 13px;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover {
+            background: rgba(255,255,255,0.02);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-in {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--accent-green);
+        }
+
+        .badge-out {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--accent-red);
+        }
+
+        .amount-pos {
+            color: var(--accent-green);
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 500;
+        }
+
+        .amount-neg {
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 500;
+        }
+
+        .tx-hash {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--accent-blue);
+            text-decoration: none;
+            background: rgba(59, 130, 246, 0.1);
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .tx-hash:hover {
+            background: rgba(59, 130, 246, 0.2);
+        }
+
+        /* Empty State */
+        .empty-state {
+            grid-column: span 4;
+            text-align: center;
+            padding: 80px 20px;
+        }
+
+        .empty-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 20px;
+            background: var(--bg-hover);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+        }
+
+        .empty-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .empty-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            max-width: 350px;
+            margin: 0 auto;
+        }
+
+        /* Loader */
+        .loader-container {
+            grid-column: span 4;
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .loader {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border-color);
+            border-top-color: var(--accent-green);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .hidden { display: none !important; }
+        .text-right { text-align: right; }
+
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">₿</div>
+            <span class="logo-text">BlockExplorer</span>
+        </div>
+        <nav class="nav-menu">
+            <div class="nav-item active">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                Dashboard
+            </div>
+            <div class="nav-item">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                Analytics
+            </div>
+            <div class="nav-item">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                Transactions
+            </div>
+            <div class="nav-item">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                Settings
+            </div>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="header">
+            <div class="search-container">
+                <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <input type="text" id="addressInput" class="search-input" placeholder="Paste Bitcoin address (Legacy, SegWit, or Taproot)..." autocomplete="off">
+                <div id="errorMsg" class="error-message">Invalid Bitcoin address format</div>
+            </div>
+            <div class="user-info">
+                <div style="text-align:right;">
+                    <div style="font-size:13px;font-weight:600;">Guest User</div>
+                    <div style="font-size:11px;color:var(--text-secondary);">View Only Mode</div>
+                </div>
+                <div class="user-avatar">GU</div>
+            </div>
+        </header>
+
+        <div class="dashboard">
+            <div class="dashboard-grid" id="dashboardGrid">
+                <!-- Empty State -->
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                    </div>
+                    <h3 class="empty-title">No Address Selected</h3>
+                    <p class="empty-desc">Paste a valid Bitcoin address above to view wallet balance, statistics, and transaction history.</p>
+                    <p style="font-size:12px;color:var(--text-secondary);margin-top:12px;">Supports Legacy (1...), SegWit (3...), and Taproot (bc1p...) addresses</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const addressInput = document.getElementById('addressInput');
+        const dashboardGrid = document.getElementById('dashboardGrid');
+        const errorMsg = document.getElementById('errorMsg');
+
+        // Comprehensive regex for all Bitcoin address types including Taproot (bc1p)
+        const btcRegex = /^(bc1[a-z]|[13])[a-zA-HJ-NP-Z0-9]{25,64}$/i;
+
+        function validateAddress(addr) {
+            if (!addr || addr.length < 26) return false;
+            return btcRegex.test(addr.trim());
+        }
+
+        addressInput.addEventListener('input', (e) => {
+            const val = e.target.value.trim();
+            
+            if (val.length > 0 && !validateAddress(val)) {
+                errorMsg.style.display = 'block';
+                addressInput.classList.add('error');
+            } else {
+                errorMsg.style.display = 'none';
+                addressInput.classList.remove('error');
+            }
+
+            // Auto-load when valid address is pasted/typed
+            if (val.length >= 26 && validateAddress(val)) {
+                loadWalletData(val);
+            }
+        });
+
+        addressInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const val = e.target.value.trim();
+                if (validateAddress(val)) {
+                    loadWalletData(val);
+                } else {
+                    errorMsg.style.display = 'block';
+                    addressInput.classList.add('error');
+                }
+            }
+        });
+
+        async function loadWalletData(address) {
+            dashboardGrid.innerHTML = `
+                <div class="loader-container">
+                    <div class="loader"></div>
+                    <p style="color:var(--text-secondary);font-size:14px;">Fetching blockchain data...</p>
+                </div>
+            `;
+
+            try {
+                // Fetch address data from blockchain.info
+                const addrRes = await fetch(`https://blockchain.info/rawaddr/${address}`);
+                if (!addrRes.ok) throw new Error('Address not found on blockchain');
+                const addrData = await addrRes.json();
+
+                // Fetch BTC price from CoinDesk
+                let btcPrice = 0;
+                try {
+                    const priceRes = await fetch('https://api.coindesk.com/v1/bpi/currentprice.json');
+                    const priceData = await priceRes.json();
+                    btcPrice = priceData.bpi.USD.rate_float;
+                } catch (e) {
+                    console.warn('Could not fetch BTC price');
+                }
+
+                renderDashboard(addrData, btcPrice);
+
+            } catch (error) {
+                dashboardGrid.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon" style="color:var(--accent-red);">
+                            <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </div>
+                        <h3 class="empty-title" style="color:var(--accent-red);">Error Loading Data</h3>
+                        <p class="empty-desc">${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        function renderDashboard(data, btcPrice) {
+            const totalBTC = (data.final_balance / 100000000).toFixed(8);
+            const totalUSD = btcPrice > 0 ? (totalBTC * btcPrice).toLocaleString('en-US', { style: 'currency', currency: 'USD' }) : '$0.00';
+            const totalRecv = (data.total_received / 100000000).toFixed(8);
+            const totalSent = (data.total_sent / 100000000).toFixed(8);
+            const txCount = data.n_tx || 0;
+
+            let txRows = '';
+            if (data.txs && data.txs.length > 0) {
+                data.txs.slice(0, 10).forEach(tx => {
+                    // Determine if this tx is incoming or outgoing for our address
+                    const outputsToUs = tx.out
+                        .filter(o => o.addr === data.address)
+                        .reduce((sum, o) => sum + o.value, 0);
+
+                    const inputsFromUs = tx.inputs
+                        .filter(i => i.prev_out && i.prev_out.addr === data.address)
+                        .reduce((sum, i) => sum + i.prev_out.value, 0);
+
+                    const netVal = outputsToUs - inputsFromUs;
+                    const btcAmt = (Math.abs(netVal) / 100000000).toFixed(8);
+                    const usdAmt = btcPrice > 0 ? (Math.abs(netVal) / 100000000 * btcPrice).toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2 }) : '$0.00';
+
+                    const date = new Date(tx.time * 1000).toLocaleDateString('en-US', { 
+                        year: 'numeric', month: 'short', day: 'numeric',
+                        hour: '2-digit', minute: '2-digit' 
+                    });
+
+                    const isIncoming = netVal >= 0;
+                    const badgeClass = isIncoming ? 'badge-in' : 'badge-out';
+                    const badgeText = isIncoming ? 'Received' : 'Sent';
+                    const amountClass = isIncoming ? 'amount-pos' : 'amount-neg';
+                    const sign = isIncoming ? '+' : '-';
+
+                    txRows += `
+                        <tr>
+                            <td><span class="badge ${badgeClass}">${badgeText}</span></td>
+                            <td style="color:var(--text-secondary);font-family:'JetBrains Mono',monospace;font-size:12px;">${date}</td>
+                            <td><a href="https://blockchain.info/tx/${tx.hash}" target="_blank" class="tx-hash">${tx.hash.substring(0, 8)}...${tx.hash.substring(58)}</a></td>
+                            <td class="text-right ${amountClass}">${sign} ${btcAmt} BTC</td>
+                            <td class="text-right" style="color:var(--text-secondary);">${usdAmt}</td>
+                        </tr>
+                    `;
+                });
+            } else {
+                txRows = `<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--text-secondary);">No transactions found</td></tr>`;
+            }
+
+            dashboardGrid.innerHTML = `
+                <!-- Balance Card -->
+                <div class="card balance-card">
+                    <div class="card-label">Total Balance</div>
+                    <div class="balance-amount">${totalUSD}</div>
+                    <div class="balance-btc">${totalBTC} BTC</div>
+                </div>
+
+                <!-- Received Stat -->
+                <div class="card stat-card">
+                    <div class="card-label">Total Received</div>
+                    <div class="stat-value">${totalRecv}<span class="stat-unit">BTC</span></div>
+                    <div class="stat-sub">${txCount} total transactions</div>
+                </div>
+
+                <!-- Sent Stat -->
+                <div class="card stat-card">
+                    <div class="card-label">Total Sent</div>
+                    <div class="stat-value">${totalSent}<span class="stat-unit">BTC</span></div>
+                    <div class="stat-sub">Lifetime volume</div>
+                </div>
+
+                <!-- Transactions Table -->
+                <div class="card transactions-card">
+                    <div class="table-header">
+                        <span class="table-title">Recent Transactions</span>
+                        <span style="font-size:12px;color:var(--text-secondary);">Last 10 entries</span>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th width="15%">Type</th>
+                                <th width="20%">Date</th>
+                                <th width="25%">Transaction Hash</th>
+                                <th width="20%" class="text-right">Amount</th>
+                                <th width="20%" class="text-right">Value (USD)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${txRows}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
