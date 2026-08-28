@@ -3,1058 +3,995 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bitcoin Wallet Explorer - Professional</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <title>Pro Bitcoin Wallet | Production Ready</title>
     <style>
         :root {
-            --bg-primary: #0f172a;
-            --bg-secondary: #1e293b;
-            --bg-card: #1e293b;
-            --bg-hover: #334155;
-            --border-color: #334155;
-            --text-primary: #f8fafc;
-            --text-secondary: #94a3b8;
-            --accent-green: #10b981;
-            --accent-red: #ef4444;
-            --accent-blue: #3b82f6;
-            --sidebar-width: 260px;
-            --header-height: 70px;
+            --bg-dark: #0f1115;
+            --bg-panel: #1a1d24;
+            --bg-hover: #252932;
+            --primary: #00D632; /* Cash App Green */
+            --primary-hover: #00b329;
+            --text-main: #ffffff;
+            --text-muted: #8b949e;
+            --danger: #ff4b4b;
+            --border: #2d333b;
+            --shadow: 0 4px 20px rgba(0,0,0,0.4);
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         }
 
         [data-theme="light"] {
-            --bg-primary: #f1f5f9;
-            --bg-secondary: #ffffff;
-            --bg-card: #ffffff;
-            --bg-hover: #e2e8f0;
-            --border-color: #e2e8f0;
-            --text-primary: #0f172a;
-            --text-secondary: #64748b;
+            --bg-dark: #f0f2f5;
+            --bg-panel: #ffffff;
+            --bg-hover: #e4e6eb;
+            --text-main: #1a1d24;
+            --text-muted: #65676b;
+            --border: #dddfe2;
+            --shadow: 0 4px 20px rgba(0,0,0,0.08);
         }
 
-        [data-theme="blue"] {
-            --bg-primary: #0c1624;
-            --bg-secondary: #1a2742;
-            --bg-card: #1a2742;
-            --bg-hover: #2d3f5f;
-            --border-color: #2d3f5f;
-            --text-primary: #e0e7ff;
-            --text-secondary: #a5b4fc;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            outline: none;
-        }
-
+        * { box-sizing: border-box; margin: 0; padding: 0; outline: none; }
+        
         body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--bg-primary);
-            color: var(--text-primary);
+            font-family: var(--font-family);
+            background-color: var(--bg-dark);
+            color: var(--text-main);
             height: 100vh;
             display: flex;
             overflow: hidden;
-            transition: all 0.3s ease;
+            transition: background 0.3s ease;
         }
 
         /* Sidebar */
         .sidebar {
-            width: var(--sidebar-width);
-            background: var(--bg-secondary);
-            border-right: 1px solid var(--border-color);
+            width: 260px;
+            background-color: var(--bg-panel);
+            border-right: 1px solid var(--border);
             display: flex;
             flex-direction: column;
-            padding: 24px 20px;
+            padding: 20px;
             flex-shrink: 0;
-            z-index: 10;
         }
 
         .logo {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 0 8px;
-            margin-bottom: 40px;
-        }
-
-        .logo-icon {
-            width: 36px;
-            height: 36px;
-            background: linear-gradient(135deg, #f7931a, #e8890c);
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
             font-size: 20px;
-            font-weight: bold;
-            color: white;
-        }
-
-        .logo-text {
-            font-size: 18px;
-            font-weight: 700;
-            color: var(--text-primary);
-        }
-
-        .nav-menu {
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 40px;
             display: flex;
-            flex-direction: column;
-            gap: 4px;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: -0.5px;
         }
 
         .nav-item {
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            color: var(--text-muted);
+            font-weight: 500;
             display: flex;
             align-items: center;
             gap: 12px;
-            padding: 12px 16px;
-            border-radius: 8px;
-            color: var(--text-secondary);
-            font-size: 14px;
-            font-weight: 500;
-            cursor: pointer;
             transition: all 0.2s;
-            user-select: none;
         }
 
-        .nav-item:hover {
-            background: var(--bg-hover);
-            color: var(--text-primary);
+        .nav-item:hover, .nav-item.active {
+            background-color: var(--bg-hover);
+            color: var(--text-main);
         }
 
-        .nav-item.active {
-            background: rgba(16, 185, 129, 0.1);
-            color: var(--accent-green);
-        }
+        .nav-item.active { border-left: 3px solid var(--primary); }
 
-        .nav-item svg {
-            width: 20px;
-            height: 20px;
-        }
+        .sidebar-footer { margin-top: auto; }
 
         /* Main Content */
         .main-content {
             flex: 1;
             display: flex;
             flex-direction: column;
-            overflow: hidden;
-            min-width: 0;
+            overflow-y: auto;
+            position: relative;
         }
 
         /* Header */
         .header {
-            height: var(--header-height);
-            background: var(--bg-secondary);
-            border-bottom: 1px solid var(--border-color);
+            height: 70px;
+            border-bottom: 1px solid var(--border);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 0 32px;
-            flex-shrink: 0;
+            padding: 0 30px;
+            background-color: var(--bg-dark);
+            position: sticky;
+            top: 0;
+            z-index: 10;
         }
 
         .search-container {
             position: relative;
-            width: 100%;
-            max-width: 600px;
+            width: 400px;
         }
 
         .search-input {
             width: 100%;
-            padding: 12px 16px 12px 44px;
-            background: var(--bg-primary);
-            border: 1px solid var(--border-color);
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            padding: 10px 15px 10px 40px;
             border-radius: 8px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 13px;
-            color: var(--text-primary);
-            transition: all 0.2s;
-        }
-
-        .search-input:focus {
-            border-color: var(--accent-green);
-            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
-        }
-
-        .search-input.error {
-            border-color: var(--accent-red);
+            color: var(--text-main);
+            font-size: 14px;
         }
 
         .search-icon {
             position: absolute;
-            left: 14px;
+            left: 12px;
             top: 50%;
             transform: translateY(-50%);
-            width: 18px;
-            height: 18px;
-            color: var(--text-secondary);
-        }
-
-        .error-message {
-            position: absolute;
-            bottom: -22px;
-            left: 0;
-            font-size: 12px;
-            color: var(--accent-red);
-            display: none;
-        }
-
-        .user-info {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .user-avatar {
-            width: 36px;
-            height: 36px;
-            border-radius: 8px;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 600;
+            color: var(--text-muted);
             font-size: 14px;
-            color: white;
         }
 
-        /* Dashboard */
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .status-badge {
+            font-size: 12px;
+            padding: 4px 8px;
+            background: rgba(0, 214, 50, 0.1);
+            color: var(--primary);
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        /* Dashboard Grid */
         .dashboard {
-            flex: 1;
-            overflow-y: auto;
-            padding: 32px;
-        }
-
-        .dashboard-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 24px;
+            padding: 30px;
             max-width: 1400px;
             margin: 0 auto;
+            width: 100%;
         }
 
-        /* Cards */
-        .card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 24px;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .card-label {
-            font-size: 12px;
-            font-weight: 500;
-            color: var(--text-secondary);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 12px;
-        }
-
-        /* Balance Card */
         .balance-card {
-            grid-column: span 2;
-            background: linear-gradient(135deg, #059669, #047857);
-            border: none;
+            background: linear-gradient(135deg, #1a1d24 0%, #0f1115 100%);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 40px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow);
         }
 
-        .balance-card .card-label {
-            color: rgba(255,255,255,0.7);
+        .balance-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(0,214,50,0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .balance-label {
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
         }
 
         .balance-amount {
-            font-size: 36px;
+            font-size: 48px;
             font-weight: 700;
-            color: white;
-            margin-bottom: 4px;
-            line-height: 1.2;
+            color: var(--text-main);
+            margin-bottom: 5px;
+            letter-spacing: -1px;
         }
 
         .balance-btc {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 14px;
-            color: rgba(255,255,255,0.7);
+            font-size: 20px;
+            color: var(--primary);
+            font-weight: 500;
         }
 
-        /* Stat Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
         .stat-card {
-            grid-column: span 1;
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
         }
 
-        .stat-value {
-            font-size: 24px;
-            font-weight: 600;
-            color: var(--text-primary);
-            margin-top: auto;
+        .stat-title { color: var(--text-muted); font-size: 13px; margin-bottom: 8px; }
+        .stat-value { font-size: 20px; font-weight: 600; color: var(--text-main); }
+
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
         }
 
-        .stat-unit {
-            font-size: 13px;
-            color: var(--text-secondary);
-            margin-left: 4px;
+        .action-btn {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-main);
         }
 
-        .stat-sub {
-            font-size: 12px;
-            color: var(--text-secondary);
-            margin-top: 6px;
+        .action-btn:hover {
+            background: var(--bg-hover);
+            transform: translateY(-2px);
+            border-color: var(--primary);
         }
+
+        .action-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(0, 214, 50, 0.1);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .action-label { font-weight: 600; font-size: 15px; }
 
         /* Transactions Table */
-        .transactions-card {
-            grid-column: span 4;
-            padding: 0;
-            overflow: hidden;
-            display: block;
+        .transactions-section {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 25px;
         }
 
-        .table-header {
-            padding: 20px 24px;
-            border-bottom: 1px solid var(--border-color);
+        .section-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            margin-bottom: 20px;
         }
 
-        .table-title {
-            font-size: 15px;
-            font-weight: 600;
-            color: var(--text-primary);
-        }
+        .section-title { font-size: 18px; font-weight: 600; }
 
-        .table-wrapper {
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 800px;
-        }
-
+        table { width: 100%; border-collapse: collapse; }
+        
         th {
             text-align: left;
-            padding: 14px 24px;
-            font-size: 11px;
-            font-weight: 600;
-            color: var(--text-secondary);
+            padding: 15px 10px;
+            color: var(--text-muted);
+            font-size: 12px;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            background: rgba(255,255,255,0.02);
-            border-bottom: 1px solid var(--border-color);
-            white-space: nowrap;
+            border-bottom: 1px solid var(--border);
         }
 
         td {
-            padding: 16px 24px;
-            font-size: 13px;
-            color: var(--text-primary);
-            border-bottom: 1px solid var(--border-color);
-            white-space: nowrap;
+            padding: 15px 10px;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
         }
 
-        tr:last-child td {
-            border-bottom: none;
-        }
+        tr:last-child td { border-bottom: none; }
 
-        tr:hover {
-            background: rgba(255,255,255,0.02);
-        }
-
-        .badge {
+        .tx-type {
             display: inline-flex;
             align-items: center;
-            padding: 4px 10px;
-            border-radius: 4px;
-            font-size: 11px;
-            font-weight: 600;
-            text-transform: uppercase;
-        }
-
-        .badge-in {
-            background: rgba(16, 185, 129, 0.15);
-            color: var(--accent-green);
-        }
-
-        .badge-out {
-            background: rgba(239, 68, 68, 0.15);
-            color: var(--accent-red);
-        }
-
-        .amount-pos {
-            color: var(--accent-green);
-            font-family: 'JetBrains Mono', monospace;
-            font-weight: 500;
-        }
-
-        .amount-neg {
-            color: var(--text-primary);
-            font-family: 'JetBrains Mono', monospace;
-            font-weight: 500;
-        }
-
-        .tx-hash {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 12px;
-            color: var(--accent-blue);
-            text-decoration: none;
-            background: rgba(59, 130, 246, 0.1);
+            gap: 6px;
             padding: 4px 8px;
             border-radius: 4px;
-        }
-
-        .tx-hash:hover {
-            background: rgba(59, 130, 246, 0.2);
-        }
-
-        /* Empty State */
-        .empty-state {
-            grid-column: span 4;
-            text-align: center;
-            padding: 80px 20px;
-        }
-
-        .empty-icon {
-            width: 64px;
-            height: 64px;
-            margin: 0 auto 20px;
-            background: var(--bg-hover);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--text-secondary);
-        }
-
-        .empty-title {
-            font-size: 18px;
+            font-size: 12px;
             font-weight: 600;
-            color: var(--text-primary);
-            margin-bottom: 8px;
         }
 
-        .empty-desc {
-            font-size: 14px;
-            color: var(--text-secondary);
-            max-width: 350px;
-            margin: 0 auto;
-        }
+        .tx-in { background: rgba(0, 214, 50, 0.15); color: var(--primary); }
+        .tx-out { background: rgba(255, 75, 75, 0.15); color: var(--danger); }
 
-        /* Loader */
-        .loader-container {
-            grid-column: span 4;
-            text-align: center;
-            padding: 60px 20px;
-        }
+        .hash-cell { font-family: monospace; color: var(--text-muted); }
+        .amount-cell { font-weight: 600; text-align: right; }
+        .value-cell { text-align: right; color: var(--text-muted); }
 
-        .loader {
-            width: 40px;
-            height: 40px;
-            border: 3px solid var(--border-color);
-            border-top-color: var(--accent-green);
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 16px;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        /* Settings Modal */
+        /* Modal */
         .modal-overlay {
             position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0, 0, 0, 0.7);
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(4px);
+            z-index: 100;
             display: none;
             align-items: center;
             justify-content: center;
-            z-index: 1000;
-            backdrop-filter: blur(4px);
         }
 
-        .modal-overlay.active {
-            display: flex;
-        }
+        .modal-overlay.active { display: flex; }
 
         .modal {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
             border-radius: 16px;
-            width: 100%;
-            max-width: 480px;
-            padding: 32px;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            width: 450px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            transform: scale(0.95);
+            opacity: 0;
+            transition: all 0.2s;
         }
+
+        .modal-overlay.active .modal { transform: scale(1); opacity: 1; }
 
         .modal-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 24px;
+            margin-bottom: 25px;
         }
 
-        .modal-title {
-            font-size: 20px;
-            font-weight: 700;
-            color: var(--text-primary);
-        }
+        .modal-title { font-size: 20px; font-weight: 600; }
+        .close-modal { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 20px; }
 
-        .modal-close {
-            width: 32px;
-            height: 32px;
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; color: var(--text-muted); font-size: 13px; margin-bottom: 8px; }
+        
+        .form-input {
+            width: 100%;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            padding: 12px;
             border-radius: 8px;
-            background: var(--bg-hover);
+            color: var(--text-main);
+            font-size: 15px;
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: var(--primary);
+            color: #000;
             border: none;
-            color: var(--text-secondary);
+            padding: 14px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 15px;
             cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-primary:hover { background: var(--primary-hover); }
+
+        /* Settings Panel inside Modal */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .larp-controls {
+            background: var(--bg-dark);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .toggle-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .switch {
+            position: relative;
+            width: 40px;
+            height: 22px;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: var(--bg-hover);
+            transition: .4s;
+            border-radius: 22px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--primary); }
+        input:checked + .slider:before { transform: translateX(18px); }
+
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--bg-panel);
+            border-left: 4px solid var(--primary);
+            padding: 15px 25px;
+            border-radius: 4px;
+            box-shadow: var(--shadow);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 200;
+        }
+        .notification.show { transform: translateY(0); opacity: 1; }
+
+        /* QR Code Placeholder */
+        .qr-placeholder {
+            width: 200px;
+            height: 200px;
+            background: white;
+            margin: 20px auto;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: all 0.2s;
-        }
-
-        .modal-close:hover {
-            background: var(--accent-red);
-            color: white;
-        }
-
-        .setting-group {
-            margin-bottom: 24px;
-        }
-
-        .setting-label {
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--text-secondary);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 12px;
-        }
-
-        .option-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
-        }
-
-        .option-btn {
-            padding: 12px 16px;
-            background: var(--bg-primary);
-            border: 2px solid var(--border-color);
             border-radius: 8px;
-            color: var(--text-primary);
-            font-size: 13px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.2s;
-            text-align: center;
         }
-
-        .option-btn:hover {
-            border-color: var(--accent-green);
-        }
-
-        .option-btn.active {
-            background: var(--accent-green);
-            border-color: var(--accent-green);
-            color: white;
-        }
+        .qr-placeholder img { width: 100%; height: 100%; }
 
         .hidden { display: none !important; }
-        .text-right { text-align: right; }
-
     </style>
 </head>
-<body>
+<body data-theme="dark">
 
     <!-- Sidebar -->
-    <aside class="sidebar">
+    <div class="sidebar">
         <div class="logo">
-            <div class="logo-icon">₿</div>
-            <span class="logo-text">BlockExplorer</span>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1.41 16.09V19h-2.82v-.91c-2.69-.12-4.55-1.35-4.96-3.39h2.87c.23.92.92 1.49 2.09 1.49 1.28 0 1.95-.57 1.95-1.49 0-1.07-.71-1.49-2.13-1.89-2.39-.68-4.28-1.64-4.28-4.02 0-2.03 1.57-3.21 3.66-3.56V4.5h2.82v.91c2.14.11 3.7 1.14 4.13 2.92h-2.87c-.18-.78-.85-1.28-1.85-1.28-1.11 0-1.78.5-1.78 1.35 0 .93.64 1.35 2.27 1.78 2.49.64 4.14 1.71 4.14 4.1 0 2.23-1.64 3.53-3.85 3.81z"/></svg>
+            BitPro
         </div>
-        <nav class="nav-menu">
-            <div class="nav-item active">
-                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-                Dashboard
-            </div>
-            <div class="nav-item">
-                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-                Analytics
-            </div>
-            <div class="nav-item">
-                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                Transactions
-            </div>
-            <div class="nav-item" id="settingsBtn">
-                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                Settings
-            </div>
-        </nav>
-    </aside>
+        <div class="nav-item active" data-lang-key="nav_dashboard">Dashboard</div>
+        <div class="nav-item" data-lang-key="nav_analytics">Analytics</div>
+        <div class="nav-item" data-lang-key="nav_transactions">Transactions</div>
+        <div class="nav-item" data-lang-key="nav_cards">Cards</div>
+        
+        <div class="sidebar-footer">
+            <div class="nav-item" id="settingsBtn" data-lang-key="nav_settings">Settings</div>
+        </div>
+    </div>
 
     <!-- Main Content -->
-    <main class="main-content">
-        <header class="header">
+    <div class="main-content">
+        <div class="header">
             <div class="search-container">
-                <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                <input type="text" id="addressInput" class="search-input" placeholder="Paste Bitcoin address (Legacy, SegWit, or Taproot)..." autocomplete="off">
-                <div id="errorMsg" class="error-message">Invalid Bitcoin address format</div>
+                <span class="search-icon">🔍</span>
+                <input type="text" class="search-input" id="addressInput" placeholder="Paste Bitcoin Address..." data-lang-ph="ph_search">
             </div>
-            <div class="user-info">
-                <div style="text-align:right;">
-                    <div style="font-size:13px;font-weight:600;" id="currencyDisplay">USD</div>
-                    <div style="font-size:11px;color:var(--text-secondary);">View Only Mode</div>
-                </div>
-                <div class="user-avatar">GU</div>
-            </div>
-        </header>
-
-        <div class="dashboard">
-            <div class="dashboard-grid" id="dashboardGrid">
-                <!-- Empty State -->
-                <div class="empty-state">
-                    <div class="empty-icon">
-                        <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-                    </div>
-                    <h3 class="empty-title">No Address Selected</h3>
-                    <p class="empty-desc">Paste a valid Bitcoin address above to view wallet balance, statistics, and transaction history.</p>
-                    <p style="font-size:12px;color:var(--text-secondary);margin-top:12px;">Supports Legacy (1...), SegWit (3...), and Taproot (bc1p...) addresses</p>
-                </div>
+            <div class="user-profile">
+                <span class="status-badge" id="networkStatus">Mainnet</span>
+                <div style="width: 32px; height: 32px; background: var(--primary); border-radius: 50%;"></div>
             </div>
         </div>
-    </main>
+
+        <div class="dashboard">
+            <!-- Balance Card -->
+            <div class="balance-card">
+                <div class="balance-label" data-lang-key="lbl_total_balance">Total Balance</div>
+                <div class="balance-amount" id="displayBalance">$0.00</div>
+                <div class="balance-btc" id="displayBalanceBTC">0.00000000 BTC</div>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-title" data-lang-key="lbl_received">Total Received</div>
+                    <div class="stat-value" id="statReceived">0.00000000 BTC</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title" data-lang-key="lbl_sent">Total Sent</div>
+                    <div class="stat-value" id="statSent">0.00000000 BTC</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title" data-lang-key="lbl_transactions">Transactions</div>
+                    <div class="stat-value" id="statCount">0</div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="actions-grid">
+                <div class="action-btn" onclick="openModal('sendModal')">
+                    <div class="action-icon">↑</div>
+                    <div class="action-label" data-lang-key="btn_send">Send</div>
+                </div>
+                <div class="action-btn" onclick="openModal('receiveModal')">
+                    <div class="action-icon">↓</div>
+                    <div class="action-label" data-lang-key="btn_receive">Receive</div>
+                </div>
+                <div class="action-btn" onclick="openModal('convertModal')">
+                    <div class="action-icon">⇄</div>
+                    <div class="action-label" data-lang-key="btn_convert">Convert</div>
+                </div>
+            </div>
+
+            <!-- Transactions -->
+            <div class="transactions-section">
+                <div class="section-header">
+                    <div class="section-title" data-lang-key="lbl_recent_tx">Recent Transactions</div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th data-lang-key="th_type">Type</th>
+                            <th data-lang-key="th_date">Date</th>
+                            <th data-lang-key="th_hash">Hash</th>
+                            <th data-lang-key="th_amount" style="text-align: right;">Amount</th>
+                            <th data-lang-key="th_value" style="text-align: right;">Value</th>
+                        </tr>
+                    </thead>
+                    <tbody id="txTableBody">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Send Modal -->
+    <div class="modal-overlay" id="sendModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title" data-lang-key="modal_send_title">Send Bitcoin</div>
+                <button class="close-modal" onclick="closeModal('sendModal')">×</button>
+            </div>
+            <div class="form-group">
+                <label class="form-label" data-lang-key="lbl_recipient">Recipient Address</label>
+                <input type="text" class="form-input" placeholder="bc1q..." data-lang-ph="ph_address">
+            </div>
+            <div class="form-group">
+                <label class="form-label" data-lang-key="lbl_amount">Amount (BTC)</label>
+                <input type="number" class="form-input" placeholder="0.00" step="0.00000001">
+            </div>
+            <button class="btn-primary" onclick="simulateAction('sendModal', 'Transaction Sent Successfully!')" data-lang-key="btn_confirm_send">Confirm Send</button>
+        </div>
+    </div>
+
+    <!-- Receive Modal -->
+    <div class="modal-overlay" id="receiveModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title" data-lang-key="modal_receive_title">Receive Bitcoin</div>
+                <button class="close-modal" onclick="closeModal('receiveModal')">×</button>
+            </div>
+            <div class="qr-placeholder">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=bc1pp3jerpycxzmuuwsx4073gke8tg6j09xs2cxqk62f74afhmpay3jqa8nm29" alt="QR">
+            </div>
+            <div class="form-group">
+                <label class="form-label" data-lang-key="lbl_your_address">Your Address</label>
+                <input type="text" class="form-input" value="bc1pp3jerpycxzmuuwsx4073gke8tg6j09xs2cxqk62f74afhmpay3jqa8nm29" readonly>
+            </div>
+            <button class="btn-primary" onclick="showNotification('Address copied to clipboard!')" data-lang-key="btn_copy">Copy Address</button>
+        </div>
+    </div>
+
+    <!-- Convert Modal -->
+    <div class="modal-overlay" id="convertModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title" data-lang-key="modal_convert_title">Convert Currency</div>
+                <button class="close-modal" onclick="closeModal('convertModal')">×</button>
+            </div>
+            <div class="form-group">
+                <label class="form-label" data-lang-key="lbl_from">From</label>
+                <input type="number" class="form-input" value="1" readonly>
+                <div style="margin-top:5px; color:var(--primary); font-weight:bold;">BTC</div>
+            </div>
+            <div style="text-align:center; margin: 10px 0; color: var(--text-muted);">↓</div>
+            <div class="form-group">
+                <label class="form-label" data-lang-key="lbl_to">To</label>
+                <input type="text" class="form-input" id="convertResult" readonly>
+                <div style="margin-top:5px; color:var(--primary); font-weight:bold;" id="convertCurrency">USD</div>
+            </div>
+            <button class="btn-primary" onclick="simulateAction('convertModal', 'Conversion Successful!')" data-lang-key="btn_convert_now">Convert Now</button>
+        </div>
+    </div>
 
     <!-- Settings Modal -->
     <div class="modal-overlay" id="settingsModal">
         <div class="modal">
             <div class="modal-header">
-                <h2 class="modal-title">Settings</h2>
-                <button class="modal-close" id="closeSettings">
-                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
+                <div class="modal-title" data-lang-key="modal_settings_title">Settings</div>
+                <button class="close-modal" onclick="closeModal('settingsModal')">×</button>
             </div>
-
-            <div class="setting-group">
-                <div class="setting-label">Theme</div>
-                <div class="option-grid">
-                    <button class="option-btn active" data-theme="dark">Dark</button>
-                    <button class="option-btn" data-theme="light">Light</button>
-                    <button class="option-btn" data-theme="blue">Blue</button>
+            
+            <div class="settings-grid">
+                <div class="form-group">
+                    <label class="form-label" data-lang-key="lbl_language">Language</label>
+                    <select class="form-input" id="langSelect" onchange="changeLanguage()">
+                        <option value="en">English</option>
+                        <option value="es">Español</option>
+                        <option value="fr">Français</option>
+                        <option value="de">Deutsch</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-lang-key="lbl_currency">Currency</label>
+                    <select class="form-input" id="currencySelect" onchange="changeCurrency()">
+                        <option value="USD">USD ($)</option>
+                        <option value="EUR">EUR (€)</option>
+                        <option value="GBP">GBP (£)</option>
+                        <option value="JPY">JPY (¥)</option>
+                    </select>
                 </div>
             </div>
 
-            <div class="setting-group">
-                <div class="setting-label">Currency</div>
-                <div class="option-grid">
-                    <button class="option-btn active" data-currency="USD">USD ($)</button>
-                    <button class="option-btn" data-currency="EUR">EUR (€)</button>
-                    <button class="option-btn" data-currency="GBP">GBP (£)</button>
+            <div class="larp-controls">
+                <div class="toggle-row">
+                    <span style="font-weight:600;" data-lang-key="lbl_larp_mode">🎬 LARP / Production Mode</span>
+                    <label class="switch">
+                        <input type="checkbox" id="larpToggle" onchange="toggleLarpMode()">
+                        <span class="slider"></span>
+                    </label>
                 </div>
-            </div>
-
-            <div class="setting-group">
-                <div class="setting-label">Language</div>
-                <div class="option-grid">
-                    <button class="option-btn active" data-lang="en">English</button>
-                    <button class="option-btn" data-lang="es">Español</button>
-                    <button class="option-btn" data-lang="fr">Français</button>
+                <div id="larpOptions" class="hidden">
+                    <div class="form-group">
+                        <label class="form-label" data-lang-key="lbl_fake_balance">Set Fake Balance ($)</label>
+                        <input type="number" class="form-input" id="fakeBalanceInput" value="1250000" oninput="updateFakeBalance()">
+                    </div>
+                    <button class="btn-primary" style="background: var(--bg-hover); color: var(--text-main);" onclick="generateFakeTx()" data-lang-key="btn_gen_fake">Generate Fake Transactions</button>
                 </div>
             </div>
         </div>
     </div>
 
+    <div class="notification" id="notification">Action Successful</div>
+
     <script>
-        // State management
-        const state = {
-            theme: 'dark',
-            currency: 'USD',
-            language: 'en',
-            btcPrice: 0,
-            currentAddress: null
-        };
-
-        // Currency symbols and exchange rate multipliers (approximate)
-        const currencies = {
-            USD: { symbol: '$', rate: 1 },
-            EUR: { symbol: '€', rate: 0.92 },
-            GBP: { symbol: '£', rate: 0.79 }
-        };
-
-        // Translations
+        // --- Translations ---
         const translations = {
             en: {
-                totalBalance: 'Total Balance',
-                totalReceived: 'Total Received',
-                totalSent: 'Total Sent',
-                transactions: 'Transactions',
-                last10: 'Last 10 entries',
-                noAddress: 'No Address Selected',
-                noAddressDesc: 'Paste a valid Bitcoin address above to view wallet balance, statistics, and transaction history.',
-                supports: 'Supports Legacy (1...), SegWit (3...), and Taproot (bc1p...) addresses',
-                fetching: 'Fetching blockchain data...',
-                errorLoading: 'Error Loading Data',
-                noTransactions: 'No transactions found',
-                type: 'Type',
-                date: 'Date',
-                hash: 'Transaction Hash',
-                amount: 'Amount',
-                value: 'Value',
-                received: 'Received',
-                sent: 'Sent'
+                nav_dashboard: "Dashboard", nav_analytics: "Analytics", nav_transactions: "Transactions", nav_cards: "Cards", nav_settings: "Settings",
+                ph_search: "Paste Bitcoin Address...", lbl_total_balance: "Total Balance", lbl_received: "Total Received", lbl_sent: "Total Sent", lbl_transactions: "Transactions",
+                btn_send: "Send", btn_receive: "Receive", btn_convert: "Convert", lbl_recent_tx: "Recent Transactions",
+                th_type: "Type", th_date: "Date", th_hash: "Hash", th_amount: "Amount", th_value: "Value",
+                modal_send_title: "Send Bitcoin", lbl_recipient: "Recipient Address", ph_address: "bc1q...", lbl_amount: "Amount (BTC)", btn_confirm_send: "Confirm Send",
+                modal_receive_title: "Receive Bitcoin", lbl_your_address: "Your Address", btn_copy: "Copy Address",
+                modal_convert_title: "Convert Currency", lbl_from: "From", lbl_to: "To", btn_convert_now: "Convert Now",
+                modal_settings_title: "Settings", lbl_language: "Language", lbl_currency: "Currency", lbl_larp_mode: "🎬 LARP / Production Mode", lbl_fake_balance: "Set Fake Balance ($)", btn_gen_fake: "Generate Fake Transactions"
             },
             es: {
-                totalBalance: 'Saldo Total',
-                totalReceived: 'Total Recibido',
-                totalSent: 'Total Enviado',
-                transactions: 'Transacciones',
-                last10: 'Últimas 10 entradas',
-                noAddress: 'Sin Dirección Seleccionada',
-                noAddressDesc: 'Pegue una dirección Bitcoin válida arriba para ver el saldo, estadísticas e historial de transacciones.',
-                supports: 'Soporta Legacy (1...), SegWit (3...), y Taproot (bc1p...) direcciones',
-                fetching: 'Obteniendo datos de la blockchain...',
-                errorLoading: 'Error al Cargar Datos',
-                noTransactions: 'No se encontraron transacciones',
-                type: 'Tipo',
-                date: 'Fecha',
-                hash: 'Hash de Transacción',
-                amount: 'Cantidad',
-                value: 'Valor',
-                received: 'Recibido',
-                sent: 'Enviado'
+                nav_dashboard: "Panel", nav_analytics: "Analítica", nav_transactions: "Transacciones", nav_cards: "Tarjetas", nav_settings: "Configuración",
+                ph_search: "Pegar dirección Bitcoin...", lbl_total_balance: "Saldo Total", lbl_received: "Total Recibido", lbl_sent: "Total Enviado", lbl_transactions: "Transacciones",
+                btn_send: "Enviar", btn_receive: "Recibir", btn_convert: "Convertir", lbl_recent_tx: "Transacciones Recientes",
+                th_type: "Tipo", th_date: "Fecha", th_hash: "Hash", th_amount: "Cantidad", th_value: "Valor",
+                modal_send_title: "Enviar Bitcoin", lbl_recipient: "Dirección Destino", ph_address: "bc1q...", lbl_amount: "Cantidad (BTC)", btn_confirm_send: "Confirmar Envío",
+                modal_receive_title: "Recibir Bitcoin", lbl_your_address: "Tu Dirección", btn_copy: "Copiar Dirección",
+                modal_convert_title: "Convertir Moneda", lbl_from: "De", lbl_to: "A", btn_convert_now: "Convertir Ahora",
+                modal_settings_title: "Configuración", lbl_language: "Idioma", lbl_currency: "Moneda", lbl_larp_mode: "🎬 Modo Producción", lbl_fake_balance: "Saldo Falso ($)", btn_gen_fake: "Generar Transacciones Falsas"
             },
             fr: {
-                totalBalance: 'Solde Total',
-                totalReceived: 'Total Reçu',
-                totalSent: 'Total Envoyé',
-                transactions: 'Transactions',
-                last10: '10 dernières entrées',
-                noAddress: 'Aucune Adresse Sélectionnée',
-                noAddressDesc: 'Collez une adresse Bitcoin valide ci-dessus pour voir le solde, les statistiques et l\'historique des transactions.',
-                supports: 'Prend en charge Legacy (1...), SegWit (3...), et Taproot (bc1p...) adresses',
-                fetching: 'Récupération des données blockchain...',
-                errorLoading: 'Erreur de Chargement',
-                noTransactions: 'Aucune transaction trouvée',
-                type: 'Type',
-                date: 'Date',
-                hash: 'Hash de Transaction',
-                amount: 'Montant',
-                value: 'Valeur',
-                received: 'Reçu',
-                sent: 'Envoyé'
+                nav_dashboard: "Tableau de bord", nav_analytics: "Analytique", nav_transactions: "Transactions", nav_cards: "Cartes", nav_settings: "Paramètres",
+                ph_search: "Coller l'adresse Bitcoin...", lbl_total_balance: "Solde Total", lbl_received: "Total Reçu", lbl_sent: "Total Envoyé", lbl_transactions: "Transactions",
+                btn_send: "Envoyer", btn_receive: "Recevoir", btn_convert: "Convertir", lbl_recent_tx: "Transactions Récentes",
+                th_type: "Type", th_date: "Date", th_hash: "Hash", th_amount: "Montant", th_value: "Valeur",
+                modal_send_title: "Envoyer Bitcoin", lbl_recipient: "Adresse Destinataire", ph_address: "bc1q...", lbl_amount: "Montant (BTC)", btn_confirm_send: "Confirmer l'envoi",
+                modal_receive_title: "Recevoir Bitcoin", lbl_your_address: "Votre Adresse", btn_copy: "Copier l'adresse",
+                modal_convert_title: "Convertir Devise", lbl_from: "De", lbl_to: "À", btn_convert_now: "Convertir Maintenant",
+                modal_settings_title: "Paramètres", lbl_language: "Langue", lbl_currency: "Devise", lbl_larp_mode: "🎬 Mode Production", lbl_fake_balance: "Solde Fictif ($)", btn_gen_fake: "Générer Faux Historique"
+            },
+            de: {
+                nav_dashboard: "Übersicht", nav_analytics: "Analytik", nav_transactions: "Transaktionen", nav_cards: "Karten", nav_settings: "Einstellungen",
+                ph_search: "Bitcoin-Adresse einfügen...", lbl_total_balance: "Gesamtsaldo", lbl_received: "Insgesamt Erhalten", lbl_sent: "Insgesamt Gesendet", lbl_transactions: "Transaktionen",
+                btn_send: "Senden", btn_receive: "Empfangen", btn_convert: "Umtauschen", lbl_recent_tx: "Letzte Transaktionen",
+                th_type: "Typ", th_date: "Datum", th_hash: "Hash", th_amount: "Betrag", th_value: "Wert",
+                modal_send_title: "Bitcoin Senden", lbl_recipient: "Empfängeradresse", ph_address: "bc1q...", lbl_amount: "Betrag (BTC)", btn_confirm_send: "Senden Bestätigen",
+                modal_receive_title: "Bitcoin Empfangen", lbl_your_address: "Ihre Adresse", btn_copy: "Adresse Kopieren",
+                modal_convert_title: "Währung Umtauschen", lbl_from: "Von", lbl_to: "Zu", btn_convert_now: "Jetzt Umtauschen",
+                modal_settings_title: "Einstellungen", lbl_language: "Sprache", lbl_currency: "Währung", lbl_larp_mode: "🎬 Produktionsmodus", lbl_fake_balance: "Fiktiver Saldo ($)", btn_gen_fake: "Fälsche Transaktionen Generieren"
             }
         };
 
-        // DOM Elements
-        const addressInput = document.getElementById('addressInput');
-        const dashboardGrid = document.getElementById('dashboardGrid');
-        const errorMsg = document.getElementById('errorMsg');
-        const settingsBtn = document.getElementById('settingsBtn');
-        const settingsModal = document.getElementById('settingsModal');
-        const closeSettings = document.getElementById('closeSettings');
-        const currencyDisplay = document.getElementById('currencyDisplay');
+        // --- State ---
+        let currentLang = 'en';
+        let currentCurrency = 'USD';
+        let btcPrice = { usd: 65000, eur: 60000, gbp: 51000, jpy: 9800000 }; // Default fallback
+        let isLarpMode = false;
+        let currentAddress = '';
 
-        // Bitcoin address validation regex (supports all types including Taproot bc1p)
-        const btcRegex = /^(bc1[a-z]|[13])[a-zA-HJ-NP-Z0-9]{25,64}$/i;
-
-        function validateAddress(addr) {
-            if (!addr || addr.length < 26) return false;
-            return btcRegex.test(addr.trim());
-        }
-
-        // Theme switching
-        document.querySelectorAll('[data-theme]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const theme = btn.dataset.theme;
-                state.theme = theme;
-                document.documentElement.setAttribute('data-theme', theme);
-                document.querySelectorAll('[data-theme]').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                localStorage.setItem('btcViewerTheme', theme);
-            });
-        });
-
-        // Currency switching
-        document.querySelectorAll('[data-currency]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                state.currency = btn.dataset.currency;
-                currencyDisplay.textContent = state.currency;
-                document.querySelectorAll('[data-currency]').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                localStorage.setItem('btcViewerCurrency', state.currency);
-                
-                // Re-render if we have data
-                if (state.currentAddress && state.btcPrice > 0) {
-                    loadWalletData(state.currentAddress, true);
-                }
-            });
-        });
-
-        // Language switching
-        document.querySelectorAll('[data-lang]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                state.language = btn.dataset.lang;
-                document.querySelectorAll('[data-lang]').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                localStorage.setItem('btcViewerLang', state.language);
-                
-                // Update UI text
-                updateLanguage();
-            });
-        });
-
-        function updateLanguage() {
-            const t = translations[state.language];
-            if (!t) return;
+        // --- Init ---
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchBtcPrice();
             
-            // Update empty state if visible
-            const emptyTitle = document.querySelector('.empty-title');
-            const emptyDesc = document.querySelector('.empty-desc');
-            if (emptyTitle && emptyTitle.textContent.includes(t.noAddress.slice(0, 3))) {
-                emptyTitle.textContent = t.noAddress;
-                if (emptyDesc) emptyDesc.textContent = t.noAddressDesc;
-            }
-        }
-
-        // Settings modal controls
-        settingsBtn.addEventListener('click', () => {
-            settingsModal.classList.add('active');
-        });
-
-        closeSettings.addEventListener('click', () => {
-            settingsModal.classList.remove('active');
-        });
-
-        settingsModal.addEventListener('click', (e) => {
-            if (e.target === settingsModal) {
-                settingsModal.classList.remove('active');
-            }
-        });
-
-        // Load saved preferences
-        function loadPreferences() {
-            const savedTheme = localStorage.getItem('btcViewerTheme') || 'dark';
-            const savedCurrency = localStorage.getItem('btcViewerCurrency') || 'USD';
-            const savedLang = localStorage.getItem('btcViewerLang') || 'en';
-
-            state.theme = savedTheme;
-            state.currency = savedCurrency;
-            state.language = savedLang;
-
-            document.documentElement.setAttribute('data-theme', savedTheme);
-            currencyDisplay.textContent = savedCurrency;
-
-            // Update active buttons
-            document.querySelectorAll('[data-theme]').forEach(b => {
-                b.classList.toggle('active', b.dataset.theme === savedTheme);
+            // Auto-load demo address if nothing pasted
+            document.getElementById('addressInput').addEventListener('paste', (e) => {
+                setTimeout(() => {
+                    const val = e.target.value.trim();
+                    if(validateBitcoinAddress(val)) {
+                        loadWalletData(val);
+                    }
+                }, 100);
             });
-            document.querySelectorAll('[data-currency]').forEach(b => {
-                b.classList.toggle('active', b.dataset.currency === savedCurrency);
-            });
-            document.querySelectorAll('[data-lang]').forEach(b => {
-                b.classList.toggle('active', b.dataset.lang === savedLang);
-            });
-        }
 
-        // Input handling
-        addressInput.addEventListener('input', (e) => {
-            const val = e.target.value.trim();
-
-            if (val.length > 0 && !validateAddress(val)) {
-                errorMsg.style.display = 'block';
-                addressInput.classList.add('error');
-            } else {
-                errorMsg.style.display = 'none';
-                addressInput.classList.remove('error');
-            }
-
-            // Auto-load when valid address is pasted/typed
-            if (val.length >= 26 && validateAddress(val)) {
-                loadWalletData(val);
-            }
-        });
-
-        addressInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                const val = e.target.value.trim();
-                if (validateAddress(val)) {
-                    loadWalletData(val);
-                } else {
-                    errorMsg.style.display = 'block';
-                    addressInput.classList.add('error');
-                }
-            }
-        });
-
-        async function loadWalletData(address, isRefresh = false) {
-            if (!isRefresh) {
-                state.currentAddress = address;
-                dashboardGrid.innerHTML = `
-                    <div class="loader-container">
-                        <div class="loader"></div>
-                        <p style="color:var(--text-secondary);font-size:14px;">${translations[state.language].fetching}</p>
-                    </div>
-                `;
-            }
-
-            try {
-                // Fetch address data from blockchain.info
-                const addrRes = await fetch(`https://blockchain.info/rawaddr/${address}`);
-                if (!addrRes.ok) throw new Error('Address not found on blockchain');
-                const addrData = await addrRes.json();
-
-                // Fetch BTC price from CoinGecko (more reliable)
-                let btcPrice = state.btcPrice;
-                try {
-                    const priceRes = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd');
-                    const priceData = await priceRes.json();
-                    btcPrice = priceData.bitcoin.usd;
-                    state.btcPrice = btcPrice;
-                } catch (e) {
-                    // Fallback to CoinDesk
-                    try {
-                        const priceRes = await fetch('https://api.coindesk.com/v1/bpi/currentprice.json');
-                        const priceData = await priceRes.json();
-                        btcPrice = priceData.bpi.USD.rate_float;
-                        state.btcPrice = btcPrice;
-                    } catch (e2) {
-                        console.warn('Could not fetch BTC price, using last known');
+            document.getElementById('addressInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    const val = e.target.value.trim();
+                    if(validateBitcoinAddress(val)) {
+                        loadWalletData(val);
+                    } else {
+                        showNotification('Invalid Bitcoin Address');
                     }
                 }
+            });
 
-                renderDashboard(addrData, btcPrice);
+            document.getElementById('settingsBtn').addEventListener('click', () => openModal('settingsModal'));
+        });
 
-            } catch (error) {
-                const t = translations[state.language];
-                dashboardGrid.innerHTML = `
-                    <div class="empty-state">
-                        <div class="empty-icon" style="color:var(--accent-red);">
-                            <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        </div>
-                        <h3 class="empty-title" style="color:var(--accent-red);">${t.errorLoading}</h3>
-                        <p class="empty-desc">${error.message}</p>
-                    </div>
+        // --- Core Logic ---
+
+        function validateBitcoinAddress(address) {
+            // Supports Legacy (1), SegWit (3), Bech32 (bc1q), and Taproot (bc1p)
+            const regex = /^(bc1[qp][ac-hj-np-z02-9]{39,58}|[13][a-km-zA-HJ-NP-Z1-9]{25,34})$/;
+            return regex.test(address);
+        }
+
+        async function fetchBtcPrice() {
+            try {
+                const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd,eur,gbp,jpy');
+                const data = await res.json();
+                btcPrice = data.bitcoin;
+                updateDisplay(); // Refresh if data already loaded
+            } catch (e) {
+                console.log("Price fetch failed, using default");
+            }
+        }
+
+        async function loadWalletData(address) {
+            currentAddress = address;
+            if (isLarpMode) return; // Don't fetch real data in LARP mode
+
+            showNotification('Loading Blockchain Data...');
+            
+            try {
+                const res = await fetch(`https://blockchain.info/rawaddr/${address}`);
+                const data = await res.json();
+                
+                const totalBTC = data.final_balance / 100000000;
+                const totalReceived = data.total_received / 100000000;
+                const totalSent = data.total_sent / 100000000;
+                
+                renderDashboard(totalBTC, totalReceived, totalSent, data.n_tx, data.txs);
+            } catch (err) {
+                showNotification('Error loading wallet data');
+            }
+        }
+
+        function renderDashboard(btc, received, sent, count, txs) {
+            updateBalanceDisplay(btc);
+            document.getElementById('statReceived').innerText = `${received.toFixed(8)} BTC`;
+            document.getElementById('statSent').innerText = `${sent.toFixed(8)} BTC`;
+            document.getElementById('statCount').innerText = count;
+            
+            renderTransactions(txs || []);
+        }
+
+        function updateBalanceDisplay(btcAmount) {
+            const rate = btcPrice[currentCurrency.toLowerCase()] || btcPrice.usd;
+            const symbol = getCurrencySymbol(currentCurrency);
+            const usdVal = (btcAmount * rate).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            
+            document.getElementById('displayBalance').innerText = `${symbol}${usdVal}`;
+            document.getElementById('displayBalanceBTC').innerText = `${btcAmount.toFixed(8)} BTC`;
+        }
+
+        function renderTransactions(txs) {
+            const tbody = document.getElementById('txTableBody');
+            tbody.innerHTML = '';
+
+            if(txs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 20px;">No transactions found</td></tr>';
+                return;
+            }
+
+            txs.slice(0, 10).forEach(tx => {
+                const isInput = tx.inputs.some(i => i.prev_out.addr === currentAddress);
+                // Simple heuristic: if inputs contain our address, it's outgoing (unless it's a self-transfer, simplified here)
+                // Better heuristic: Calculate value flow specifically for this address
+                let value = 0;
+                let type = 'in';
+                
+                // Calculate specific flow for this address
+                const inputsFromMe = tx.inputs.filter(i => i.prev_out.addr === currentAddress).reduce((acc, i) => acc + i.prev_out.value, 0);
+                const outputsToMe = tx.out.filter(o => o.addr === currentAddress).reduce((acc, o) => acc + o.value, 0);
+                
+                if (inputsFromMe > outputsToMe) {
+                    type = 'out';
+                    value = (inputsFromMe - outputsToMe) / 100000000;
+                } else if (outputsToMe > 0) {
+                    type = 'in';
+                    value = outputsToMe / 100000000;
+                } else {
+                    return; // Skip unrelated internal movements
+                }
+
+                const date = new Date(tx.time * 1000).toLocaleDateString();
+                const hashShort = tx.hash.substring(0, 8) + '...';
+                const rate = btcPrice.usd || 65000;
+                const valUSD = (value * rate).toLocaleString(undefined, {style: 'currency', currency: 'USD'});
+
+                const row = `
+                    <tr>
+                        <td><span class="tx-type ${type === 'in' ? 'tx-in' : 'tx-out'}">${type === 'in' ? 'Received' : 'Sent'}</span></td>
+                        <td>${date}</td>
+                        <td class="hash-cell">${hashShort}</td>
+                        <td class="amount-cell" style="color: ${type === 'in' ? 'var(--primary)' : 'var(--danger)'}">${type === 'in' ? '+' : '-'}${value.toFixed(6)} BTC</td>
+                        <td class="value-cell">${valUSD}</td>
+                    </tr>
                 `;
-            }
+                tbody.innerHTML += row;
+            });
         }
 
-        function formatCurrency(usdAmount) {
-            const curr = currencies[state.currency];
-            const converted = usdAmount * curr.rate;
-            return `${curr.symbol}${converted.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-        }
+        // --- LARP Mode Functions ---
 
-        function renderDashboard(data, btcPrice) {
-            const t = translations[state.language];
-            const curr = currencies[state.currency];
-            
-            const totalBTC = (data.final_balance / 100000000).toFixed(8);
-            const totalUSD = btcPrice > 0 ? (totalBTC * btcPrice) : 0;
-            const totalFormatted = formatCurrency(totalUSD);
-            
-            const totalRecv = (data.total_received / 100000000).toFixed(8);
-            const totalSent = (data.total_sent / 100000000).toFixed(8);
-            const txCount = data.n_tx || 0;
-
-            let txRows = '';
-            if (data.txs && data.txs.length > 0) {
-                data.txs.slice(0, 10).forEach(tx => {
-                    // Determine if this tx is incoming or outgoing for our address
-                    const outputsToUs = tx.out
-                        .filter(o => o.addr === data.address)
-                        .reduce((sum, o) => sum + o.value, 0);
-
-                    const inputsFromUs = tx.inputs
-                        .filter(i => i.prev_out && i.prev_out.addr === data.address)
-                        .reduce((sum, i) => sum + i.prev_out.value, 0);
-
-                    const netVal = outputsToUs - inputsFromUs;
-                    const btcAmt = (Math.abs(netVal) / 100000000).toFixed(8);
-                    const usdAmt = btcPrice > 0 ? (Math.abs(netVal) / 100000000 * btcPrice) : 0;
-                    const usdFormatted = formatCurrency(usdAmt);
-
-                    const date = new Date(tx.time * 1000).toLocaleDateString(state.language === 'en' ? 'en-US' : state.language === 'es' ? 'es-ES' : 'fr-FR', {
-                        year: 'numeric', month: 'short', day: 'numeric',
-                        hour: '2-digit', minute: '2-digit'
-                    });
-
-                    const isIncoming = netVal >= 0;
-                    const badgeClass = isIncoming ? 'badge-in' : 'badge-out';
-                    const badgeText = isIncoming ? t.received : t.sent;
-                    const amountClass = isIncoming ? 'amount-pos' : 'amount-neg';
-                    const sign = isIncoming ? '+' : '-';
-
-                    txRows += `
-                        <tr>
-                            <td><span class="badge ${badgeClass}">${badgeText}</span></td>
-                            <td style="color:var(--text-secondary);font-family:'JetBrains Mono',monospace;font-size:12px;">${date}</td>
-                            <td><a href="https://blockchain.info/tx/${tx.hash}" target="_blank" class="tx-hash">${tx.hash.substring(0, 8)}...${tx.hash.substring(58)}</a></td>
-                            <td class="text-right ${amountClass}">${sign} ${btcAmt} BTC</td>
-                            <td class="text-right" style="color:var(--text-secondary);">${usdFormatted}</td>
-                        </tr>
-                    `;
-                });
+        function toggleLarpMode() {
+            isLarpMode = document.getElementById('larpToggle').checked;
+            const options = document.getElementById('larpOptions');
+            if(isLarpMode) {
+                options.classList.remove('hidden');
+                updateFakeBalance();
+                generateFakeTx();
+                showNotification('LARP Mode Activated');
             } else {
-                txRows = `<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--text-secondary);">${t.noTransactions}</td></tr>`;
+                options.classList.add('hidden');
+                if(currentAddress) loadWalletData(currentAddress);
             }
-
-            dashboardGrid.innerHTML = `
-                <!-- Balance Card -->
-                <div class="card balance-card">
-                    <div class="card-label">${t.totalBalance}</div>
-                    <div class="balance-amount">${totalFormatted}</div>
-                    <div class="balance-btc">${totalBTC} BTC</div>
-                </div>
-
-                <!-- Received Stat -->
-                <div class="card stat-card">
-                    <div class="card-label">${t.totalReceived}</div>
-                    <div class="stat-value">${totalRecv}<span class="stat-unit">BTC</span></div>
-                    <div class="stat-sub">${txCount} total transactions</div>
-                </div>
-
-                <!-- Sent Stat -->
-                <div class="card stat-card">
-                    <div class="card-label">${t.totalSent}</div>
-                    <div class="stat-value">${totalSent}<span class="stat-unit">BTC</span></div>
-                    <div class="stat-sub">Lifetime volume</div>
-                </div>
-
-                <!-- Transactions Table -->
-                <div class="card transactions-card">
-                    <div class="table-header">
-                        <span class="table-title">${t.transactions}</span>
-                        <span style="font-size:12px;color:var(--text-secondary);">${t.last10}</span>
-                    </div>
-                    <div class="table-wrapper">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th width="15%">${t.type}</th>
-                                    <th width="20%">${t.date}</th>
-                                    <th width="25%">${t.hash}</th>
-                                    <th width="20%" class="text-right">${t.amount}</th>
-                                    <th width="20%" class="text-right">${t.value} (${state.currency})</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                ${txRows}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            `;
         }
 
-        // Initialize
-        loadPreferences();
+        function updateFakeBalance() {
+            if(!isLarpMode) return;
+            const fakeUSD = parseFloat(document.getElementById('fakeBalanceInput').value) || 0;
+            const rate = btcPrice.usd || 65000;
+            const fakeBTC = fakeUSD / rate;
+            
+            const symbol = getCurrencySymbol(currentCurrency);
+            const displayVal = fakeUSD.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            
+            document.getElementById('displayBalance').innerText = `${symbol}${displayVal}`;
+            document.getElementById('displayBalanceBTC').innerText = `${fakeBTC.toFixed(8)} BTC`;
+            
+            // Update stats for realism
+            document.getElementById('statReceived').innerText = `${(fakeBTC * 1.2).toFixed(8)} BTC`;
+            document.getElementById('statSent').innerText = `${(fakeBTC * 0.2).toFixed(8)} BTC`;
+        }
+
+        function generateFakeTx() {
+            if(!isLarpMode) return;
+            const tbody = document.getElementById('txTableBody');
+            tbody.innerHTML = '';
+            
+            const types = ['in', 'in', 'out', 'in', 'in'];
+            const names = ['Coinbase', 'Binance', 'Kraken', 'Mining Pool', 'Cold Storage'];
+            
+            for(let i=0; i<8; i++) {
+                const type = types[i % types.length];
+                const amount = (Math.random() * 2).toFixed(6);
+                const date = new Date(Date.now() - Math.random() * 1000000000).toLocaleDateString();
+                const hash = Array(4).fill(0).map(()=>Math.random().toString(16).substr(2,4)).join('');
+                const valUSD = (amount * 65000).toLocaleString(undefined, {style: 'currency', currency: 'USD'});
+
+                const row = `
+                    <tr>
+                        <td><span class="tx-type ${type === 'in' ? 'tx-in' : 'tx-out'}">${type === 'in' ? 'Received' : 'Sent'}</span></td>
+                        <td>${date}</td>
+                        <td class="hash-cell">${hash}...</td>
+                        <td class="amount-cell" style="color: ${type === 'in' ? 'var(--primary)' : 'var(--danger)'}">${type === 'in' ? '+' : '-'}${amount} BTC</td>
+                        <td class="value-cell">${valUSD}</td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            }
+            document.getElementById('statCount').innerText = "1,240";
+        }
+
+        // --- Settings & Utils ---
+
+        function changeLanguage() {
+            currentLang = document.getElementById('langSelect').value;
+            const t = translations[currentLang];
+            
+            // Update Text
+            document.querySelectorAll('[data-lang-key]').forEach(el => {
+                const key = el.getAttribute('data-lang-key');
+                if(t[key]) el.innerText = t[key];
+            });
+
+            // Update Placeholders
+            document.querySelectorAll('[data-lang-ph]').forEach(el => {
+                const key = el.getAttribute('data-lang-ph');
+                if(t[key]) el.placeholder = t[key];
+            });
+        }
+
+        function changeCurrency() {
+            currentCurrency = document.getElementById('currencySelect').value;
+            document.getElementById('convertCurrency').innerText = currentCurrency;
+            
+            // Recalculate displayed balance
+            if(isLarpMode) {
+                updateFakeBalance();
+            } else if(currentAddress) {
+                // Re-fetch price for new currency then update
+                fetchBtcPrice().then(() => {
+                    // Need to re-parse BTC from screen or store state. 
+                    // Simplified: Just trigger a reload if address exists
+                    loadWalletData(currentAddress); 
+                });
+            }
+        }
+
+        function getCurrencySymbol(curr) {
+            const symbols = { 'USD': '$', 'EUR': '€', 'GBP': '£', 'JPY': '¥' };
+            return symbols[curr] || '$';
+        }
+
+        // --- Modal System ---
+        window.openModal = (id) => {
+            document.getElementById(id).classList.add('active');
+            if(id === 'convertModal') {
+                const rate = btcPrice[currentCurrency.toLowerCase()] || btcPrice.usd;
+                document.getElementById('convertResult').value = rate.toLocaleString();
+            }
+        };
+
+        window.closeModal = (id) => {
+            document.getElementById(id).classList.remove('active');
+        };
+
+        window.simulateAction = (modalId, msg) => {
+            const btn = document.querySelector(`#${modalId} .btn-primary`);
+            const originalText = btn.innerText;
+            btn.innerText = "Processing...";
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                closeModal(modalId);
+                btn.innerText = originalText;
+                btn.disabled = false;
+                showNotification(msg);
+            }, 1500);
+        };
+
+        window.showNotification = (msg) => {
+            const notif = document.getElementById('notification');
+            notif.innerText = msg;
+            notif.classList.add('show');
+            setTimeout(() => notif.classList.remove('show'), 3000);
+        };
+
+        function updateDisplay() {
+            if(isLarpMode) updateFakeBalance();
+            else if(currentAddress) {
+                // Re-render with new prices
+                loadWalletData(currentAddress);
+            } 
+        }
     </script>
 </body>
 </html>
